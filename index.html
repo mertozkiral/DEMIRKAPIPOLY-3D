@@ -1053,6 +1053,24 @@ body>header>.topbuttons{grid-column:3;justify-content:flex-end}
   border-radius:8px;color:#132d50;background:color-mix(in srgb,var(--seat-color) 24%,#f8fbff);
   box-shadow:0 3px 9px #12305242;font-variant-numeric:tabular-nums;
 }
+.corner-player-heading{display:flex;align-items:center;gap:7px;min-width:0}
+.corner-deeds{
+  flex:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  min-width:38px;min-height:34px;padding:0 6px;border:1px solid #7796bd;border-radius:9px;
+  background:color-mix(in srgb,var(--seat-color) 15%,#fff);color:#173558;
+  font-size:13px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;
+  pointer-events:auto;touch-action:manipulation;
+}
+.corner-deeds:hover,.corner-deeds:focus-visible{
+  border-color:#214e81;background:color-mix(in srgb,var(--seat-color) 32%,#fff);color:#0d294b;
+}
+.corner-deeds:focus-visible{outline:2px solid #214e81;outline-offset:2px}
+.corner-deeds-icon{position:relative;width:10px;height:12px;border:1.5px solid currentColor;border-radius:2px}
+.corner-deeds-icon::after{
+  content:"";position:absolute;inset:3px 1px auto;height:1px;background:currentColor;
+  box-shadow:0 3px currentColor;
+}
+#gameLayout>#overlay.is-deed-browser{padding-top:58px}
 .corner-player-name{font-size:13px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .corner-player strong{font-size:clamp(16px,2vw,22px);line-height:1.1;overflow-wrap:anywhere}
 .corner-player-turn{font-size:11px;font-weight:800}
@@ -3314,22 +3332,26 @@ function refreshDeedPriority(){
 }
 
 function closeDeeds(){
+  const openerSeat=activeDeed?.openerSeat;
   close();
+  if(openerSeat!==null&&openerSeat!==undefined){
+    $('playerCorners').querySelector('[data-deed-owner="'+openerSeat+'"]')?.focus({preventScroll:true});
+  }
 }
 
-function openDeeds(owner,index=null){
+function openDeeds(owner,index=null,openerSeat=null){
   if(blockingOverlay())return;
   if(tradeOpen)close();
   suspendedDeed=null;
   const placement=activeDeed?{x:activeDeed.x,y:activeDeed.y}:{};
-  showDeeds({owner,index,...placement},true);
+  showDeeds({owner,index,openerSeat,...placement},true);
 }
 
 function showDeeds(view,focus){
   if(view.index===null&&S&&view.owner>=0)view.index=assets(view.owner)[0]??null;
   deedsOpen=true;
   activeDeed=view;
-  modal('<div class="panel-head deed-head window-topbar" id="deedDrag" tabindex="0" aria-label="Tapu penceresini taşı"><h2>Tapular</h2><div class="deed-window-controls"><button id="deedMinimize" aria-label="Tapu penceresini küçült" title="Küçült">−</button><button id="deedClose" aria-label="Tapuları kapat">×</button></div></div>'+
+  modal('<div class="panel-head deed-head window-topbar" id="deedDrag" tabindex="0" aria-label="Tapu penceresini taşı"><h2 id="deedHeading">Tapular</h2><div class="deed-window-controls"><button id="deedMinimize" aria-label="Tapu penceresini küçült" title="Küçült">−</button><button id="deedClose" aria-label="Tapuları kapat">×</button></div></div>'+
     '<div class="deed-body" id="deedBody"><div id="deedPlayers" class="deed-players"></div><p id="deedSummary"></p>'+
     '<div class="deed-layout"><div id="deedList" class="deed-list"></div><div id="deedDetail" class="deed-detail"></div></div></div>',true,true);
   setDeedButtonExpanded(true);
@@ -3356,7 +3378,9 @@ function showDeeds(view,focus){
       tab.setAttribute('aria-pressed',String(view.owner===id));
       tabs.append(tab);
     });
-    summary.textContent=S&&view.owner>=0?properties.length+' tapu · '+money(S.players[view.owner].cash):'';
+    const owner=view.owner>=0?S?.players[view.owner]:null;
+    $('deedHeading').textContent=owner?owner.name+' · Tapular':'Tapular';
+    summary.textContent=owner?properties.length+' tapu · '+money(owner.cash):'';
     const grouped=new Map();
     for(const id of properties){
       const name=deedRegion(B[id]);
@@ -3695,15 +3719,24 @@ function turnLabel(name){
 function renderPlayerCorners(){
   const area=$('playerCorners');
   const active=deedAttention()?.seat;
+  const focusedSeat=document.activeElement.dataset.deedOwner;
   area.hidden=false;
   area.innerHTML=S.players.map((player,seat)=>{
     const current=seat===active&&!player.out;
+    const owned=assets(seat).length;
     return '<article class="corner-player" data-seat="'+seat+'" style="--seat-color:'+pcolors[seat]+'"'+
-      (current?' aria-current="true"':'')+'><span class="corner-player-name">'+esc(player.name)+'</span>'+
+      (current?' aria-current="true"':'')+'><div class="corner-player-heading">'+
+      '<button type="button" class="corner-deeds" data-deed-owner="'+seat+'" aria-haspopup="dialog" aria-controls="modal"'+
+      ' aria-label="'+esc(player.name+' · '+owned+' tapu · Tapuları göster')+'" title="Tapuları göster">'+
+      '<span class="corner-deeds-icon" aria-hidden="true"></span>'+owned+'</button>'+
+      '<span class="corner-player-name">'+esc(player.name)+'</span></div>'+
       '<strong>'+money(player.cash)+'</strong>'+
       (current?'<span class="corner-player-turn">'+(player.bot?'Botun sırası':'Sıra sende')+'</span>':
         player.out?'<span class="corner-player-turn">İflas</span>':'')+'</article>';
   }).join('');
+  if(focusedSeat!==undefined){
+    area.querySelector('[data-deed-owner="'+focusedSeat+'"]')?.focus({preventScroll:true});
+  }
   const debt=$('debtBalance');
   debt.hidden=moving||S.phase!=='debt';
   debt.textContent=debt.hidden?'':'Borç '+money(S.debt.amount)+' · Nakit '+money(current().cash)+' · Eksik '+money(Math.max(0,S.debt.amount-current().cash));
@@ -3922,6 +3955,13 @@ window.addEventListener('resize',()=>{
     else movePopup(element,position,position.x??0,position.y??0);
   }
 });
+$('playerCorners').onclick=event=>{
+  const control=event.target.closest('[data-deed-owner]');
+  if(control){
+    const seat=Number(control.dataset.deedOwner);
+    openDeeds(seat,null,seat);
+  }
+};
 $('myDeeds').onclick=toggleWalletDeeds;
 $('walletHoldings').onclick=openWalletDeeds;
 $('resumeDeeds').onclick=returnToBrowsing;
@@ -3973,7 +4013,12 @@ document.addEventListener('keydown',event=>{
   if(event.defaultPrevented||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
   if(event.key==='Escape'){
     if(!$('decisionOverlay').hidden){finishDecision(false);return}
-    if(!$('overlay').hidden&&S){close();render();return}
+    if(!$('overlay').hidden&&S){
+      if(deedsOpen)closeDeeds();
+      else close();
+      render();
+      return;
+    }
     if(!$('rollToolsMenu').hidden){setRollToolsOpen(false);$('rollToolsToggle').focus();return}
     if(!$('walletDeeds').hidden){$('walletDeeds').hidden=true;setDeedButtonExpanded(deedsOpen);$('walletHoldings').focus();return}
     if(!$('gameSettings').hidden){setSettings(false);return}
