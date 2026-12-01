@@ -6,6 +6,16 @@ window.createToyAudio = function createToyAudio(initial={}) {
   const options={music:initial.music!==false,effects:initial.effects!==false,
     musicVolume:limit(initial.musicVolume,15),effectsVolume:limit(initial.effectsVolume,28)};
   let context=null,musicBus,effectsBus,noise,active=false,clock=null,beat=0,nextBeat=0;
+  const lastCue=new Map();
+  const cues={
+    deed:{notes:[[0,523,523,.18,.18],[.085,659,659,.20,.16],[.17,784,784,.29,.14]]},
+    payment:{notes:[[0,500,455,.15,.16],[.052,340,310,.19,.12]]},
+    debt:{notes:[[0,310,294,.18,.16],[.10,233,220,.23,.12]]},
+    card:{noise:[[0,1900,.12,.14]],notes:[[.06,580,760,.17,.12]]},
+    build:{noise:[[.015,640,.068,.12],[.095,500,.075,.12]],
+      notes:[[0,185,128,.086,.20],[.085,228,155,.11,.19],[.17,392,392,.18,.13]]},
+    win:{notes:[[0,523,523,.23,.17],[.12,659,659,.24,.16],[.24,784,784,.36,.15],[.24,1047,1047,.44,.10]]}
+  };
   const phrases=[
     {chord:[-12,-5,0,4],notes:[7,11]},
     {chord:[-15,-8,-3,0],notes:[7,4]},
@@ -114,6 +124,19 @@ window.createToyAudio = function createToyAudio(initial={}) {
   function canPlay(){
     return !!context&&context.state==='running'&&!document.hidden&&options.effects&&options.effectsVolume>0;
   }
+  function cue(kind){
+    const effect=cues[kind];
+    if(!effect||!canPlay())return;
+    const time=context.currentTime+.012;
+    if(time-(lastCue.get(kind)??-Infinity)<.10)return;
+    lastCue.set(kind,time);
+    for(const [offset,start,end,duration,volume] of effect.notes){
+      tone(effectsBus,time+offset,start,end,duration,volume,'triangle');
+    }
+    for(const [offset,cutoff,duration,volume] of effect.noise??[]){
+      cloth(effectsBus,time+offset,cutoff,duration,volume);
+    }
+  }
   function dice(impacts,reduced=false){
     if(!canPlay())return;
     const start=context.currentTime+.012;
@@ -150,5 +173,5 @@ window.createToyAudio = function createToyAudio(initial={}) {
   document.addEventListener('pointerdown',unlock,{passive:true,capture:true});
   document.addEventListener('keydown',unlock,{capture:true});
   document.addEventListener('visibilitychange',sync);
-  return {unlock,configure,setPlaying,dice,hop,reveal,hotel};
+  return {unlock,configure,setPlaying,cue,dice,hop,reveal,hotel};
 };
