@@ -1119,6 +1119,52 @@ body>header>.topbuttons{grid-column:3;justify-content:flex-end}
   to{opacity:1;transform:translateY(0) scale(1)}
 }
 @media(prefers-reduced-motion:reduce){.card-reveal-panel{animation:none}}
+#gameLayout>#overlay.is-fixed-popup .modal:has(.flight-picker){
+  width:min(1060px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 110px);
+  padding:clamp(10px,2vw,20px);border:1px solid #96b4d6;border-radius:18px;
+  background:#f6faff;box-shadow:0 20px 72px #112d59a0;
+}
+.flight-picker-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px}
+.flight-picker-head h2{margin:0 0 2px;color:#163b66;font-size:clamp(20px,3vw,28px)}
+.flight-picker-head p{margin:0;color:#365775;font-size:13px}
+.flight-picker-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.flight-fee{padding:5px 8px;border-radius:8px;background:#e5effd;color:#183e6e;font-size:13px;font-weight:800;white-space:nowrap}
+.flight-map-viewport{
+  max-height:min(65dvh,545px);overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y;
+  border:1px solid #385a80;border-radius:12px;background:#183557;scrollbar-color:#9bb6d2 #23466c;
+}
+.flight-map-viewport:focus-visible{outline:2px solid #2a6cad;outline-offset:2px}
+.flight-map{
+  display:grid;grid-template-columns:repeat(14,minmax(55px,1fr));
+  grid-template-rows:repeat(8,clamp(46px,7dvh,65px));gap:2px;
+  min-width:800px;padding:5px;font-variant-numeric:tabular-nums;
+}
+.flight-map-center{
+  grid-area:2/2/8/14;display:grid;place-content:center;text-align:center;
+  border:1px solid #44698d;border-radius:9px;color:#e9c66e;background:#122b49;
+  font-size:clamp(23px,4vw,44px);font-weight:850;letter-spacing:.06em;
+}
+.flight-map-tile{
+  min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:center;
+  align-items:center;gap:2px;text-align:center;padding:3px 2px;
+  border:1px solid #6e8baa;border-top:4px solid var(--district);
+  border-radius:6px;color:#244568;background:#e4edf7;
+  font-size:10px;line-height:1.12;white-space:normal;overflow-wrap:anywhere;
+}
+.flight-map-tile small{display:block;font-size:9px;line-height:1;color:#345675}
+.flight-map-tile.is-origin{background:#ffedae;color:#493a18}
+button.flight-map-tile{
+  background:#fff9e9;color:#172e52;font-weight:800;cursor:pointer;touch-action:manipulation;
+}
+button.flight-map-tile:hover,button.flight-map-tile:focus-visible{
+  background:#ffe59b;color:#183051;outline:2px solid #ffd269;outline-offset:-2px;
+  box-shadow:inset 0 0 0 3px #244f7b;
+}
+@media(max-width:600px){
+  .flight-picker-head{gap:5px;margin-bottom:7px}
+  .flight-picker-controls{gap:4px}
+  #closeFlightMap{min-height:32px;padding:4px 7px}
+}
 .flight-destinations{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px;max-height: min(45vh,340px);overflow:auto;padding:2px}
 .flight-destinations button{text-align:left;border-inline-start:5px solid var(--district);font-weight:700;line-height:1.2}
 .flight-destinations small{display:block;margin-top:3px;font-weight:500}
@@ -2281,24 +2327,87 @@ const flightFee=50;
 function flightDestinations(){
   return B.flatMap((tile,index)=>tile.type==='land'?[index]:[]);
 }
-function openFlightDestinations(){
-  if(moving||S.phase!=='flight'||current().cash<flightFee)return;
-  modal('<h2>Huzur Turu</h2><p>'+money(flightFee)+' karşılığında ineceğin arsayı seç.</p>'+
-    '<div id="flightDestinations" class="flight-destinations"></div><div class="actions"><button id="cancelFlight">Vazgeç</button></div>');
-  const destinations=$('flightDestinations');
-  for(const index of flightDestinations()){
-    const tile=B[index],property=S.props[index];
-    const option=button(tile.name,()=>confirmDecision(tile.name+' arsasına uçulsun mu?',
-      'Uçuş ücreti '+money(flightFee)+'. İndiğinde arsanın normal kuralları uygulanır.',
-      ()=>flyToProperty(index),{amount:flightFee}),{render:false});
-    option.style.setProperty('--district',stripe(tile));
-    const detail=document.createElement('small');
-    detail.textContent=property.owner<0?'Satılık · '+money(tile.price):S.players[property.owner].name;
-    option.append(detail);
-    destinations.append(option);
+function flightMapOpen(){
+  return !!$('flightMap')&&!$('overlay').hidden;
+}
+
+function canChooseFlight(){
+  return S?.phase==='flight'&&!moving&&!current().bot&&current().cash>=flightFee;
+}
+
+function bindFlightMapPan(viewport){
+  let frame=0,dx=0,dy=0;
+  function stop(){
+    cancelAnimationFrame(frame);
+    frame=0;
   }
-  $('cancelFlight').onclick=close;
-  destinations.firstElementChild?.focus({preventScroll:true});
+  function pan(){
+    frame=0;
+    if(!flightMapOpen()||!viewport.isConnected||!$('decisionOverlay').hidden)return;
+    const {scrollLeft,scrollTop}=viewport;
+    viewport.scrollBy(dx,dy);
+    if(viewport.scrollLeft!==scrollLeft||viewport.scrollTop!==scrollTop)frame=requestAnimationFrame(pan);
+  }
+  function edgeSpeed(position,min,max){
+    const margin=Math.min(44,(max-min)/4);
+    if(position<min+margin)return -Math.ceil((min+margin-position)*.22);
+    if(position>max-margin)return Math.ceil((position-max+margin)*.22);
+    return 0;
+  }
+  viewport.addEventListener('pointermove',event=>{
+    if(event.pointerType!=='mouse')return;
+    const rect=viewport.getBoundingClientRect();
+    dx=edgeSpeed(event.clientX,rect.left,rect.right);
+    dy=edgeSpeed(event.clientY,rect.top,rect.bottom);
+    if(!dx&&!dy)stop();
+    else if(!frame)frame=requestAnimationFrame(pan);
+  });
+  viewport.addEventListener('pointerleave',stop);
+}
+
+function openFlightDestinations(){
+  if(!canChooseFlight())return;
+  const opener=document.activeElement;
+  modal('<section class="flight-picker" aria-labelledby="flightTitle">'+
+    '<div class="flight-picker-head"><div><h2 id="flightTitle" tabindex="-1">Huzur Turu</h2>'+
+    '<p>Uçmak için tahtada açık renkli bir arsa seç.</p></div>'+
+    '<div class="flight-picker-controls"><span class="flight-fee">'+money(flightFee)+
+    ' uçuş ücreti</span><button id="closeFlightMap" type="button">Vazgeç</button></div></div>'+
+    '<div class="flight-map-viewport" id="flightMap" role="region" aria-label="Arsa seçim haritası" tabindex="0">'+
+    '<div class="flight-map" id="flightMapBoard"><div class="flight-map-center">DEMİRKAPIPOLY</div></div>'+
+    '</div></section>');
+  const board=$('flightMapBoard'),targets=new Set(flightDestinations());
+  B.forEach((tile,index)=>{
+    const selectable=targets.has(index);
+    const property=S.props[index];
+    const cell=selectable?button('',()=>{
+      if(!canChooseFlight())return;
+      confirmDecision(tile.name+' arsasına uçulsun mu?',
+        'Uçuş ücreti '+money(flightFee)+'. İndiğinde arsanın normal kuralları uygulanır.',
+        ()=>flyToProperty(index),{amount:flightFee});
+    },{render:false}):document.createElement('span');
+    if(selectable)cell.type='button';
+    cell.className='flight-map-tile';
+    const [column,row]=loc(index);
+    cell.style.gridArea=row+' / '+column;
+    cell.style.setProperty('--district',stripe(tile));
+    cell.append(tile.name.replaceAll('\\',' / '));
+    const origin=current().pos===index;
+    cell.classList.toggle('is-origin',origin);
+    const detail=origin?'Buradasın':property.owner>=0?S.players[property.owner].name:tile.price?money(tile.price):'';
+    if(detail){
+      const note=document.createElement('small');
+      note.textContent=detail;
+      cell.append(note);
+    }
+    board.append(cell);
+  });
+  $('closeFlightMap').onclick=()=>{
+    close();
+    if(opener?.isConnected)opener.focus({preventScroll:true});
+  };
+  bindFlightMapPan($('flightMap'));
+  $('flightTitle').focus({preventScroll:true});
 }
 
 async function flyToProperty(index){
@@ -3912,7 +4021,7 @@ function renderRollReady(player){
   return compact;
 }
 
-function render(){syncBotTimer();renderBoard();renderGameUpdate();if(!S)return;gameSound?.setPlaying(S.phase!=='over');if(!$('gameSettings').hidden)renderSettingsPace();if(!$('decisionOverlay').hidden&&!decisionIsCurrent())finishDecision(false,false);for(const id of ['startBtn','resume','resumeAuto'])if($(id))$(id).disabled=moving;renderPlayerCorners();if(tradeOpen&&tradeComposerSeat!==S.turn)close();expireObsoleteTradeOffers();renderTradeInbox();renderLoanRequests();scheduleTradeResponses();if(!moving)watchHumanSeat();if(S.phase==='over')camera();refreshDeedPriority();let v=current(),compactRoll=renderRollReady(v);$('turnPanel').dataset.phase=S.phase;$('turnPanel').classList.toggle('has-turn-priority',!moving&&!!deedAttention()?.human);$('promptPlayer').textContent=turnLabel(v.name);for(const id of ['saveBtn','newBtn','rulesBtn'])$(id).disabled=moving;if(!v.bot)lastHuman=S.turn;renderWallet();renderPlayers();$('turntitle').textContent=S.phase==='over'?'Oyun bitti':turnLabel(v.name);renderDiceSummary();$('message').textContent=S.msg;$('log').innerHTML=S.log.map(t=>`<div>${esc(t)}</div>`).join('');renderLandingBrief();checkpointGame();renderOutcome();if(S.phase!=='auction')auctionDraft=null;$('auctionSummary').hidden=moving||S.phase!=='auction';const actions=$('actions'),rollTools=$('rollToolsMenu'),a=compactRoll?rollTools:actions;actions.replaceChildren();rollTools.replaceChildren();if(moving)return;if(S.phase==='over'){a.append(button('Yeni oyun',setup,{kind:'primary'}));return}if(S.phase==='auction'){renderAuction(a);return}if(v.bot){if(paceName!=='manual')a.append(Object.assign(document.createElement('span'),{className:'hint',textContent:'Bilgisayar oynuyor…'}));showComputerAction(a,v.name+(S.phase==='roll'?' zar atsın':' hamlesine devam et'));return}if(S.phase==='roll'){if(v.jailed){a.append(button('50 ₺ öde',()=>confirmDecision('Cezaevinden çıkılsın mı?','Çıkmak için 50 ₺ ödenecek.',()=>jailExit(false)),{disabled:v.cash<50}),button('Çıkış kartı',()=>confirmDecision('Çıkış kartı kullanılsın mı?','Bir cezaevinden çıkış kartı harcanacak.',()=>jailExit(true)),{disabled:!v.free}))}}else if(S.phase==='buy'){a.append(purchaseCashSummary(v.cash,B[v.pos].price),button('Satın al · '+money(B[v.pos].price),()=>confirmDecision('Satın almak istiyor musun?',B[v.pos].name+' tapusu senin olacak.',buy,{amount:B[v.pos].price}),{kind:'primary',disabled:v.cash<B[v.pos].price}),button('Açık artırma',()=>confirmDecision('Açık artırma başlasın mı?',B[v.pos].name+' için diğer oyuncular sırayla teklif verecek. Sen bu açık artırmaya katılamazsın.',auctionStart)))}else if(S.phase==='freeHouse'){const available=freeHouseTargets().length>0;a.append(button('Ücretsiz ev dik',openFreeHouse,{kind:'primary',disabled:!available,render:false}),button('Pas geç',finish,{kind:available?'':'primary'}))}else if(S.phase==='demolition'){a.append(button('Yıkılacak evi seç',openDemolition,{kind:'primary',render:false}))}else if(S.phase==='flight'){a.append(button('Arsa seç ve uç · '+money(flightFee),openFlightDestinations,{kind:'primary',disabled:v.cash<flightFee,render:false}),button('Pas geç',finish,{kind:v.cash<flightFee?'primary':''}))}else if(S.phase==='end'){a.append(button('Turu bitir',nextTurn,{kind:'primary'}))}else if(S.phase==='debt'){a.append(button('Borcu öde',()=>confirmDecision('Borç ödensin mi?',money(S.debt.amount)+' ödenecek.',payDebt),{kind:'primary',disabled:v.cash<S.debt.amount}),button(assets(S.turn).some(i=>canSell(i))?'Bina sat / tapuları yönet':'Tapuları yönet',()=>openDeeds(S.turn,assets(S.turn).find(i=>canSell(i))??null),{render:false}),button('İflas / tasfiye',()=>confirmDecision('Tasfiye başlasın mı?',money(S.debt.amount)+' borcu kapatmak için varlıkların elden çıkarılacak. Borç karşılanamazsa iflas edersin.',declare),{kind:'danger'}))}if(!openingRoll()&&((S.phase==='debt'&&v.cash<S.debt.amount)||(S.phase==='buy'&&v.cash<B[v.pos].price)||S.phase==='end'||S.phase==='roll'))a.append(loanButton());if(!openingRoll()&&['roll','buy','end','debt'].includes(S.phase)){const reason=bankLoanBlock();a.append(button('Banka kredisi',openBankLoan,{disabled:!!reason,render:false}));if(v.loan){const tracking=document.createElement('div');tracking.className='hint';tracking.style.width='100%';tracking.textContent='Kredi: '+money(v.loan)+' · '+(v.loanPasses??2)+'/3 Okulun Önü geçişi';a.append(tracking)}}if(eligibleTradePartners(S.turn).length)a.append(button('Takas',trade));if(compactRoll){const browse=$('resumeDeeds');if(!browse.hidden)a.prepend(button(browse.textContent,returnToBrowsing,{render:false}));$('walletActions').hidden=!a.childElementCount;if(!a.childElementCount)setRollToolsOpen(false)}}
+function render(){syncBotTimer();renderBoard();renderGameUpdate();if(!S)return;if(flightMapOpen()&&!canChooseFlight())close();gameSound?.setPlaying(S.phase!=='over');if(!$('gameSettings').hidden)renderSettingsPace();if(!$('decisionOverlay').hidden&&!decisionIsCurrent())finishDecision(false,false);for(const id of ['startBtn','resume','resumeAuto'])if($(id))$(id).disabled=moving;renderPlayerCorners();if(tradeOpen&&tradeComposerSeat!==S.turn)close();expireObsoleteTradeOffers();renderTradeInbox();renderLoanRequests();scheduleTradeResponses();if(!moving)watchHumanSeat();if(S.phase==='over')camera();refreshDeedPriority();let v=current(),compactRoll=renderRollReady(v);$('turnPanel').dataset.phase=S.phase;$('turnPanel').classList.toggle('has-turn-priority',!moving&&!!deedAttention()?.human);$('promptPlayer').textContent=turnLabel(v.name);for(const id of ['saveBtn','newBtn','rulesBtn'])$(id).disabled=moving;if(!v.bot)lastHuman=S.turn;renderWallet();renderPlayers();$('turntitle').textContent=S.phase==='over'?'Oyun bitti':turnLabel(v.name);renderDiceSummary();$('message').textContent=S.msg;$('log').innerHTML=S.log.map(t=>`<div>${esc(t)}</div>`).join('');renderLandingBrief();checkpointGame();renderOutcome();if(S.phase!=='auction')auctionDraft=null;$('auctionSummary').hidden=moving||S.phase!=='auction';const actions=$('actions'),rollTools=$('rollToolsMenu'),a=compactRoll?rollTools:actions;actions.replaceChildren();rollTools.replaceChildren();if(moving)return;if(S.phase==='over'){a.append(button('Yeni oyun',setup,{kind:'primary'}));return}if(S.phase==='auction'){renderAuction(a);return}if(v.bot){if(paceName!=='manual')a.append(Object.assign(document.createElement('span'),{className:'hint',textContent:'Bilgisayar oynuyor…'}));showComputerAction(a,v.name+(S.phase==='roll'?' zar atsın':' hamlesine devam et'));return}if(S.phase==='roll'){if(v.jailed){a.append(button('50 ₺ öde',()=>confirmDecision('Cezaevinden çıkılsın mı?','Çıkmak için 50 ₺ ödenecek.',()=>jailExit(false)),{disabled:v.cash<50}),button('Çıkış kartı',()=>confirmDecision('Çıkış kartı kullanılsın mı?','Bir cezaevinden çıkış kartı harcanacak.',()=>jailExit(true)),{disabled:!v.free}))}}else if(S.phase==='buy'){a.append(purchaseCashSummary(v.cash,B[v.pos].price),button('Satın al · '+money(B[v.pos].price),()=>confirmDecision('Satın almak istiyor musun?',B[v.pos].name+' tapusu senin olacak.',buy,{amount:B[v.pos].price}),{kind:'primary',disabled:v.cash<B[v.pos].price}),button('Açık artırma',()=>confirmDecision('Açık artırma başlasın mı?',B[v.pos].name+' için diğer oyuncular sırayla teklif verecek. Sen bu açık artırmaya katılamazsın.',auctionStart)))}else if(S.phase==='freeHouse'){const available=freeHouseTargets().length>0;a.append(button('Ücretsiz ev dik',openFreeHouse,{kind:'primary',disabled:!available,render:false}),button('Pas geç',finish,{kind:available?'':'primary'}))}else if(S.phase==='demolition'){a.append(button('Yıkılacak evi seç',openDemolition,{kind:'primary',render:false}))}else if(S.phase==='flight'){a.append(button('Arsa seç ve uç · '+money(flightFee),openFlightDestinations,{kind:'primary',disabled:v.cash<flightFee,render:false}),button('Pas geç',finish,{kind:v.cash<flightFee?'primary':''}))}else if(S.phase==='end'){a.append(button('Turu bitir',nextTurn,{kind:'primary'}))}else if(S.phase==='debt'){a.append(button('Borcu öde',()=>confirmDecision('Borç ödensin mi?',money(S.debt.amount)+' ödenecek.',payDebt),{kind:'primary',disabled:v.cash<S.debt.amount}),button(assets(S.turn).some(i=>canSell(i))?'Bina sat / tapuları yönet':'Tapuları yönet',()=>openDeeds(S.turn,assets(S.turn).find(i=>canSell(i))??null),{render:false}),button('İflas / tasfiye',()=>confirmDecision('Tasfiye başlasın mı?',money(S.debt.amount)+' borcu kapatmak için varlıkların elden çıkarılacak. Borç karşılanamazsa iflas edersin.',declare),{kind:'danger'}))}if(!openingRoll()&&((S.phase==='debt'&&v.cash<S.debt.amount)||(S.phase==='buy'&&v.cash<B[v.pos].price)||S.phase==='end'||S.phase==='roll'))a.append(loanButton());if(!openingRoll()&&['roll','buy','end','debt'].includes(S.phase)){const reason=bankLoanBlock();a.append(button('Banka kredisi',openBankLoan,{disabled:!!reason,render:false}));if(v.loan){const tracking=document.createElement('div');tracking.className='hint';tracking.style.width='100%';tracking.textContent='Kredi: '+money(v.loan)+' · '+(v.loanPasses??2)+'/3 Okulun Önü geçişi';a.append(tracking)}}if(eligibleTradePartners(S.turn).length)a.append(button('Takas',trade));if(compactRoll){const browse=$('resumeDeeds');if(!browse.hidden)a.prepend(button(browse.textContent,returnToBrowsing,{render:false}));$('walletActions').hidden=!a.childElementCount;if(!a.childElementCount)setRollToolsOpen(false)}}
 
 function botPropertyBudget(index,id,auction=false){
   const tile=B[index],player=S.players[id],report=districtReport(index);
@@ -4016,6 +4125,7 @@ document.addEventListener('keydown',event=>{
   if(event.defaultPrevented||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
   if(event.key==='Escape'){
     if(!$('decisionOverlay').hidden){finishDecision(false);return}
+    if(flightMapOpen()){$('closeFlightMap').click();return}
     if(!$('overlay').hidden&&S){
       if(deedsOpen)closeDeeds();
       else close();
@@ -4030,7 +4140,7 @@ document.addEventListener('keydown',event=>{
   }
   if(event.target.closest?.('input,textarea,select,[contenteditable="true"]'))return;
   const direction=navigationKeys[event.key];
-  if(direction){navigateGameButtons(event,direction);return}
+  if(direction){if(event.target.id!=='flightMap')navigateGameButtons(event,direction);return}
   if(event.key!=='Enter'&&event.code!=='NumpadEnter')return;
   if(event.repeat){if(S)event.preventDefault();return}
   if(event.target.closest?.(gameFocusables))return;
