@@ -1026,17 +1026,6 @@ body>header>.topbuttons{grid-column:3;justify-content:flex-end}
 @media(prefers-reduced-motion:reduce){.turn-prompt{animation:none}.turn-prompt::before,.turn-prompt::after{display:none}}
 .player-wallet:has(.wallet-actions-menu:not([hidden])){z-index:49}
 #gameLayout>#overlay.is-fixed-popup{z-index:54}
-.game-song-toggle{width:100%;margin:4px 0 2px;font-size:13px;min-height:34px}
-.game-song{
-  position:absolute;z-index:27;right:12px;top:78px;width:232px;max-width:calc(100% - 16px);
-  padding:7px;background:#f2f8ff;border:1px solid #8caed4;border-radius:10px;
-  box-shadow:0 6px 19px #173a6459;color:#15376a;
-}
-.game-song[hidden]{display:none}
-.game-song-head{display:flex;justify-content:space-between;align-items:center;gap:5px;margin-bottom:5px}
-.game-song button{min-height:29px;min-width:30px;padding:2px 6px}
-.game-song-frame iframe{display:block;width:100%;height:200px;border:0;border-radius:6px}
-.game-song a{display:block;margin-top:5px;color:#21518a;font-size:12px;text-align:right}
 .keyboard-help{margin:7px 0;color:#294e76;font-size:13px}
 .keyboard-help summary{cursor:pointer;font-weight:750}
 .keyboard-help p{margin:4px 0}
@@ -1050,11 +1039,6 @@ body>header>.topbuttons{grid-column:3;justify-content:flex-end}
 .wallet-deeds[hidden]{display:none}
 .wallet-deeds{display:grid;gap:4px;max-height:30dvh;overflow:auto;padding:5px;background:#f0f7ff;border-radius:7px;color:#214568;font-size:13px}
 .wallet-deeds button{min-height:29px;padding:4px 6px;font-size:12px;text-align:left}
-.game-song{top:auto;bottom:58px;width:248px;padding:6px;border-radius:9px}
-.game-song-head{margin-bottom:4px}
-.game-song-head strong{font-size:13px}
-.game-song button{font-size:12px}
-@media(max-width:660px){.game-song{right:7px;bottom:100px}}
 
 
 .player-corners[hidden]{display:none}
@@ -1081,7 +1065,6 @@ body>header>.topbuttons{grid-column:3;justify-content:flex-end}
 .corner-player[data-seat="4"]{grid-area:2/1;align-self:end}
 .corner-player[data-seat="5"]{grid-area:2/2;justify-self:end;align-self:end}
 .player-wallet{top:90px}
-.game-song{max-height:calc(100% - 140px);overflow:auto}
 .setup-color{color:#264767;border-left:4px solid var(--seat-color);padding-left:5px}
 @media(max-width:660px){
   .player-corners{inset:6px 7px 93px}
@@ -1121,7 +1104,35 @@ body>header>.topbuttons{grid-column:3;justify-content:flex-end}
 .flight-destinations{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px;max-height: min(45vh,340px);overflow:auto;padding:2px}
 .flight-destinations button{text-align:left;border-inline-start:5px solid var(--district);font-weight:700;line-height:1.2}
 .flight-destinations small{display:block;margin-top:3px;font-weight:500}
-</style></head><body><header><div class="game-brand"><h1>DEMİRKAPIPOLY</h1><small>3D EMLAK TİCARETİ • BURSA</small></div><span id="gameRound" class="header-round" hidden></span><div class="topbuttons"><button id="settingsOpen" aria-expanded="false" aria-controls="gameSettings">Ayarlar</button><button id="saveBtn">Kaydet</button><button id="rulesBtn">Kurallar</button><button id="newBtn">Yeni oyun</button><button type="button" id="gameUpdate" class="game-update" hidden>Güncelleme hazır</button></div></header><main class="layout" id="gameLayout"><aside class="game-announcement" id="gameAnnouncement" role="status" aria-live="polite" aria-atomic="true" hidden><strong id="announcementTitle"></strong><span id="announcementDetail"></span></aside><div class="left" id="playArea"><div class="stage" id="stage"><div class="board" id="board"><div class="center"><div class="skyline"><i style="height:32px"></i><i style="height:54px"></i><i style="height:38px"></i><i style="height:77px"></i><i style="height:62px"></i><i style="height:46px"></i><i style="height:31px"></i></div><h2>DEMİRKAPIPOLY</h2><div class="subtitle">EMLAK • TİCARET • STRATEJİ</div><div class="decks"><div class="deck chance">✦ KADER</div><div class="deck finance">₺ KISMET</div></div></div><div class="piece-layer" id="pieces"></div><div class="dice-tray" id="cubes" aria-hidden="true" hidden></div></div><canvas id="meshScene" class="mesh-scene" aria-hidden="true"></canvas><div class="construction-notice" id="constructionNotice" role="status" aria-live="polite" hidden><strong id="constructionTitle"></strong><span id="constructionText"></span></div><section class="player-corners" id="playerCorners" aria-label="Oyuncular ve bakiyeleri" hidden></section><aside class="player-wallet" id="playerWallet" aria-label="Oyuncu kasası" hidden><div class="wallet-balance"><span id="walletPlayer"></span><strong id="walletCash"></strong></div><button type="button" class="wallet-holdings" id="walletHoldings" aria-expanded="false" aria-controls="walletDeeds"><span class="wallet-assets" id="walletAssets"></span><span class="wallet-cards" id="walletCards"></span></button><div id="walletDeeds" class="wallet-deeds" hidden></div><div class="wallet-actions" id="walletActions" hidden><button type="button" id="rollToolsToggle" class="wallet-actions-toggle" aria-expanded="false" aria-controls="rollToolsMenu">İşlemler</button><div class="wallet-actions-menu" id="rollToolsMenu" hidden></div></div></aside><div class="toast" id="toast" hidden></div><div class="camera"><button class="panel-toggle" id="gamePanelOpen" aria-expanded="false" aria-controls="gamePanel">Oyun Paneli</button><button id="camL">↶ Döndür</button><button id="camR" aria-label="Sağa döndür">↷</button><button id="camFlat" aria-pressed="true">3D görünüm</button><button id="camIn" aria-label="Yakınlaştır">+</button><button id="camOut" aria-label="Uzaklaştır">−</button><button id="camReset">Tahtayı göster</button><button id="camFollow" aria-pressed="true">Takip açık</button></div></div><div class="turn-progress" id="turnProgress" hidden><div id="turnProgressText"></div><button type="button" class="primary" id="landingContinue" hidden>Devam et</button></div><div class="dice-burst" id="diceBurst" role="status" aria-live="polite" aria-atomic="true" hidden><div class="dice-burst-card"><span>Zar sonucu</span><strong id="diceBurstTotal"></strong><div class="dice-double-note" id="diceDoubleNote" hidden><b id="diceDoubleTitle"></b><p id="diceDoubleMessage"></p></div></div></div><div class="roll-overlay" id="rollOverlay" hidden><strong id="rollPlayer"></strong></div><div class="turn-prompt" id="turnPrompt" hidden><strong id="promptPlayer"></strong><button type="button" class="primary" id="promptRoll">Zar at</button></div><div class="section turn-panel" id="turnPanel"><div class="turn-content"><div id="turntitle" class="turntitle">Yeni oyun</div><div class="dice"><span id="die1" class="die">⚀</span><span id="die2" class="die">⚀</span><span id="round" class="hint"></span></div><div id="message" class="message" role="status"></div><button id="resumeDeeds" class="resume-deeds" hidden>Tapuya dön</button><p id="debtBalance" class="debt-balance" hidden></p><div id="gameOutcome" class="game-outcome" hidden></div><section class="auction-summary" id="auctionSummary" hidden aria-label="Açık artırma özeti"></section><section id="landingBrief" class="landing-brief" aria-label="Bölge bilgisi" hidden></section></div><div class="actions" id="actions"></div></div></div><aside class="game-panel" id="gamePanel" hidden><div class="panel-head window-topbar" id="gamePanelGrip" tabindex="0" aria-label="Oyun panelini taşı"><h2>Oyun paneli</h2><button id="gamePanelClose" aria-label="Oyun panelini kapat">×</button></div><div class="game-panel-actions"><button id="myDeeds" class="primary" aria-expanded="false" aria-controls="modal">Tapularım</button></div><div class="section"><h3>Oyuncular</h3><div id="players" class="players"></div></div><footer class="game-panel-footer"><div class="panel-resize" id="gamePanelResize" role="button" tabindex="0" aria-label="Oyun panelinin boyutunu değiştir" title="Sürükle veya ok tuşlarını kullan"></div></footer></aside><aside class="game-settings" id="gameSettings" hidden><div class="panel-head window-topbar" id="settingsGrip" tabindex="0" aria-label="Ayarları taşı"><h2>Ayarlar</h2><button id="settingsClose" aria-label="Ayarları kapat">×</button></div><fieldset class="settings-tempo"><legend>Oyun temposu</legend><div id="settingsPace" class="number-options lobby-pace"></div><p id="settingsPaceHint" hidden>Yeni tempo sonraki hamlede uygulanacak.</p></fieldset><fieldset class="sound-settings"><legend>Ses</legend><div class="sound-row"><label><input type="checkbox" id="musicEnabled"> Müzik</label><input id="musicVolume" type="range" min="0" max="100" aria-label="Müzik seviyesi"></div><div class="sound-row"><label><input type="checkbox" id="effectsEnabled"> Efektler</label><input id="effectsVolume" type="range" min="0" max="100" aria-label="Efekt seviyesi"></div><button type="button" id="gameSongToggle" class="game-song-toggle" aria-controls="gameSongPlayer" aria-expanded="false">Kibariye – Dur çal</button></fieldset><details class="keyboard-help"><summary>Klavye tuşları</summary><p>Ok tuşları düğmeler arasında geçer. Enter seçimi çalıştırır, Esc açık pencereyi kapatır.</p></details><details class="section history"><summary>Oyun geçmişi</summary><div class="log" id="log"></div></details></aside><aside class="game-song" id="gameSongPlayer" aria-label="Kibariye – Dur · YouTube" hidden><div class="game-song-head"><strong>Kibariye – Dur</strong><button type="button" id="gameSongClose" aria-label="Şarkıyı durdur">Durdur</button></div><div id="gameSongFrame" class="game-song-frame"></div><a href="https://www.youtube.com/watch?v=iWmFWBn_LuI" target="_blank" rel="noopener">YouTube’da aç</a></aside><div class="card-reveal" id="cardReveal" role="status" aria-live="polite" aria-atomic="true" hidden><div class="card-reveal-panel"><span class="card-reveal-mark" id="cardRevealMark" aria-hidden="true"></span><strong class="card-reveal-title" id="cardRevealTitle"></strong><span class="card-reveal-player" id="cardRevealPlayer"></span><p class="card-reveal-text" id="cardRevealText"></p></div></div><aside class="trade-inbox" id="tradeInbox" hidden></aside><aside class="loan-inbox" id="loanInbox" aria-label="Borç talepleri" hidden></aside><aside class="seat-clock" id="seatClock" hidden><span id="seatClockText"></span></aside><div class="overlay" id="overlay"><div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Oyun penceresi"></div></div>
+
+#gameLayout:has(#overlay.is-deed-browser:not([hidden]),#gamePanel:not([hidden]),#gameSettings:not([hidden]),
+                #walletDeeds:not([hidden]),#rollToolsMenu:not([hidden])){
+  &>.left>.turn-prompt:not([hidden]){
+    top:auto;bottom:60px;width:max-content;max-width:calc(100% - 16px);
+    display:flex;align-items:center;gap:8px;padding:5px 8px;z-index:24;
+    border-width:1px;border-radius:9px;box-shadow:0 3px 12px #152d54a0;animation:none;
+  }
+  & .turn-prompt strong{font-size:13px}
+  & .turn-prompt button{width:auto;min-width:0;min-height:32px;font-size:14px}
+  & .turn-prompt::before,& .turn-prompt::after{display:none}
+  &>.left>:is(.roll-overlay,.dice-burst):not([hidden]){
+    inset:auto 8px 60px auto;display:block;max-width:min(270px,calc(100% - 16px));
+    padding:0;background:none;z-index:24;
+  }
+  & .dice-burst-card{
+    display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;
+    min-width:0;padding:6px 8px;border-width:1px;border-radius:9px;
+    box-shadow:0 3px 12px #152d54a0;animation:none;
+  }
+  & .dice-burst-card::before,& .dice-burst-card::after{display:none}
+  & .dice-burst-card span,& .dice-burst-card strong{font-size:14px;text-shadow:none}
+  & .dice-double-note{margin:0;font-size:12px;padding:3px 5px}
+  & .dice-double-note p{font-size:12px;margin:2px 0 0}
+  @media(max-width:660px){
+    &>.left>:is(.turn-prompt,.roll-overlay,.dice-burst):not([hidden]){bottom:92px}
+  }
+}
+</style></head><body><header><div class="game-brand"><h1>DEMİRKAPIPOLY</h1><small>3D EMLAK TİCARETİ • BURSA</small></div><span id="gameRound" class="header-round" hidden></span><div class="topbuttons"><button id="settingsOpen" aria-expanded="false" aria-controls="gameSettings">Ayarlar</button><button id="saveBtn">Kaydet</button><button id="rulesBtn">Kurallar</button><button id="newBtn">Yeni oyun</button><button type="button" id="gameUpdate" class="game-update" hidden>Güncelleme hazır</button></div></header><main class="layout" id="gameLayout"><aside class="game-announcement" id="gameAnnouncement" role="status" aria-live="polite" aria-atomic="true" hidden><strong id="announcementTitle"></strong><span id="announcementDetail"></span></aside><div class="left" id="playArea"><div class="stage" id="stage"><div class="board" id="board"><div class="center"><div class="skyline"><i style="height:32px"></i><i style="height:54px"></i><i style="height:38px"></i><i style="height:77px"></i><i style="height:62px"></i><i style="height:46px"></i><i style="height:31px"></i></div><h2>DEMİRKAPIPOLY</h2><div class="subtitle">EMLAK • TİCARET • STRATEJİ</div><div class="decks"><div class="deck chance">✦ KADER</div><div class="deck finance">₺ KISMET</div></div></div><div class="piece-layer" id="pieces"></div><div class="dice-tray" id="cubes" aria-hidden="true" hidden></div></div><canvas id="meshScene" class="mesh-scene" aria-hidden="true"></canvas><div class="construction-notice" id="constructionNotice" role="status" aria-live="polite" hidden><strong id="constructionTitle"></strong><span id="constructionText"></span></div><section class="player-corners" id="playerCorners" aria-label="Oyuncular ve bakiyeleri" hidden></section><aside class="player-wallet" id="playerWallet" aria-label="Oyuncu kasası" hidden><div class="wallet-balance"><span id="walletPlayer"></span><strong id="walletCash"></strong></div><button type="button" class="wallet-holdings" id="walletHoldings" aria-expanded="false" aria-controls="walletDeeds"><span class="wallet-assets" id="walletAssets"></span><span class="wallet-cards" id="walletCards"></span></button><div id="walletDeeds" class="wallet-deeds" hidden></div><div class="wallet-actions" id="walletActions" hidden><button type="button" id="rollToolsToggle" class="wallet-actions-toggle" aria-expanded="false" aria-controls="rollToolsMenu">İşlemler</button><div class="wallet-actions-menu" id="rollToolsMenu" hidden></div></div></aside><div class="toast" id="toast" hidden></div><div class="camera"><button class="panel-toggle" id="gamePanelOpen" aria-expanded="false" aria-controls="gamePanel">Oyun Paneli</button><button id="camL">↶ Döndür</button><button id="camR" aria-label="Sağa döndür">↷</button><button id="camFlat" aria-pressed="true">3D görünüm</button><button id="camIn" aria-label="Yakınlaştır">+</button><button id="camOut" aria-label="Uzaklaştır">−</button><button id="camReset">Tahtayı göster</button><button id="camFollow" aria-pressed="true">Takip açık</button></div></div><div class="turn-progress" id="turnProgress" hidden><div id="turnProgressText"></div><button type="button" class="primary" id="landingContinue" hidden>Devam et</button></div><div class="dice-burst" id="diceBurst" role="status" aria-live="polite" aria-atomic="true" hidden><div class="dice-burst-card"><span>Zar sonucu</span><strong id="diceBurstTotal"></strong><div class="dice-double-note" id="diceDoubleNote" hidden><b id="diceDoubleTitle"></b><p id="diceDoubleMessage"></p></div></div></div><div class="roll-overlay" id="rollOverlay" hidden><strong id="rollPlayer"></strong></div><div class="turn-prompt" id="turnPrompt" hidden><strong id="promptPlayer"></strong><button type="button" class="primary" id="promptRoll">Zar at</button></div><div class="section turn-panel" id="turnPanel"><div class="turn-content"><div id="turntitle" class="turntitle">Yeni oyun</div><div class="dice"><span id="die1" class="die">⚀</span><span id="die2" class="die">⚀</span><span id="round" class="hint"></span></div><div id="message" class="message" role="status"></div><button id="resumeDeeds" class="resume-deeds" hidden>Tapuya dön</button><p id="debtBalance" class="debt-balance" hidden></p><div id="gameOutcome" class="game-outcome" hidden></div><section class="auction-summary" id="auctionSummary" hidden aria-label="Açık artırma özeti"></section><section id="landingBrief" class="landing-brief" aria-label="Bölge bilgisi" hidden></section></div><div class="actions" id="actions"></div></div></div><aside class="game-panel" id="gamePanel" hidden><div class="panel-head window-topbar" id="gamePanelGrip" tabindex="0" aria-label="Oyun panelini taşı"><h2>Oyun paneli</h2><button id="gamePanelClose" aria-label="Oyun panelini kapat">×</button></div><div class="game-panel-actions"><button id="myDeeds" class="primary" aria-expanded="false" aria-controls="modal">Tapularım</button></div><div class="section"><h3>Oyuncular</h3><div id="players" class="players"></div></div><footer class="game-panel-footer"><div class="panel-resize" id="gamePanelResize" role="button" tabindex="0" aria-label="Oyun panelinin boyutunu değiştir" title="Sürükle veya ok tuşlarını kullan"></div></footer></aside><aside class="game-settings" id="gameSettings" hidden><div class="panel-head window-topbar" id="settingsGrip" tabindex="0" aria-label="Ayarları taşı"><h2>Ayarlar</h2><button id="settingsClose" aria-label="Ayarları kapat">×</button></div><fieldset class="settings-tempo"><legend>Oyun temposu</legend><div id="settingsPace" class="number-options lobby-pace"></div><p id="settingsPaceHint" hidden>Yeni tempo sonraki hamlede uygulanacak.</p></fieldset><fieldset class="sound-settings"><legend>Ses</legend><div class="sound-row"><label><input type="checkbox" id="musicEnabled"> Müzik</label><input id="musicVolume" type="range" min="0" max="100" aria-label="Müzik seviyesi"></div><div class="sound-row"><label><input type="checkbox" id="effectsEnabled"> Efektler</label><input id="effectsVolume" type="range" min="0" max="100" aria-label="Efekt seviyesi"></div></fieldset><details class="keyboard-help"><summary>Klavye tuşları</summary><p>Ok tuşları düğmeler arasında geçer. Enter seçimi çalıştırır, Esc açık pencereyi kapatır.</p></details><details class="section history"><summary>Oyun geçmişi</summary><div class="log" id="log"></div></details></aside><div class="card-reveal" id="cardReveal" role="status" aria-live="polite" aria-atomic="true" hidden><div class="card-reveal-panel"><span class="card-reveal-mark" id="cardRevealMark" aria-hidden="true"></span><strong class="card-reveal-title" id="cardRevealTitle"></strong><span class="card-reveal-player" id="cardRevealPlayer"></span><p class="card-reveal-text" id="cardRevealText"></p></div></div><aside class="trade-inbox" id="tradeInbox" hidden></aside><aside class="loan-inbox" id="loanInbox" aria-label="Borç talepleri" hidden></aside><aside class="seat-clock" id="seatClock" hidden><span id="seatClockText"></span></aside><div class="overlay" id="overlay"><div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Oyun penceresi"></div></div>
 </main>
 <div class="overlay decision-overlay" id="decisionOverlay" hidden><section class="modal" role="alertdialog" aria-modal="true" aria-labelledby="decisionTitle" aria-describedby="decisionText decisionAmount"><h2 id="decisionTitle"></h2><p id="decisionText"></p><strong id="decisionAmount" hidden></strong><div class="actions"><button id="decisionCancel">Vazgeç</button><button id="decisionYes" class="primary">Eminim</button></div></section></div>
 <script src="./scene-3d.js?v=player-pawns"></script><script src="./sound-3d.js?v=skyfall"></script>
@@ -1153,7 +1164,6 @@ function resetGameView(){
   inboxOfferId=null;
   auctionDraft=null;
   suspendedDeed=null;
-  suspendedPanels=null;
   attentionDecision=null;
   wholeBoard=false;
   stopHotelArrival();
@@ -1266,7 +1276,7 @@ function close(){tradeOpen=false;tradeComposerSeat=null;deedsOpen=false;if(activ
 function blockingOverlay(){return !S&&!$('overlay').hidden}
 function modal(html,nonblocking=false,deedBrowser=false){
   if(!nonblocking&&tradeOpen)close();
-  if(!deedBrowser&&deedsOpen)suspendDeeds(S?.turn,false);
+  if(!deedBrowser&&deedsOpen)suspendDeeds();
   nonblocking=nonblocking||!!S;
   const dialog=$('modal'),overlay=$('overlay');
   dialog.style.removeProperty('translate');
@@ -1864,7 +1874,6 @@ async function roll(){
   if(!player.bot){
     recordSeatAction(S.turn);
     checkpointGame();
-    suspendBrowsing(S.turn);
   }
   stopSeatClock();
   if(tradeOpen)close();
@@ -1889,7 +1898,7 @@ async function roll(){
   focusOn(previous);
   render();
   showProgress('');
-  if(scrollToBoard)stage.scrollIntoView({block:'start',behavior:reducedMotion.matches?'instant':'smooth'});
+  if(scrollToBoard&&!isBrowsing())stage.scrollIntoView({block:'start',behavior:reducedMotion.matches?'instant':'smooth'});
 
   try{
     await pause(pace.settle);
@@ -1943,7 +1952,7 @@ async function roll(){
     moving=false;
     if(current()!==player&&S.phase==='roll')runBuildPlan();
     render();
-    if((manual&&player.bot)||(!player.bot&&S.phase!=='roll')){
+    if(!isBrowsing()&&((manual&&player.bot)||(!player.bot&&S.phase!=='roll'))){
       const controls=$('actions');
       const rect=controls.getBoundingClientRect();
       if(rect.top>window.innerHeight-45||rect.bottom<45){
@@ -1953,7 +1962,7 @@ async function roll(){
   }
 }
 
-function initBoard(){B.forEach((b,i)=>{let [x,y]=loc(i);let el=document.createElement('div');el.id='tile'+i;el.className='tile'+([0,13,20,33].includes(i)?' corner':'');el.style.gridColumn=x;el.style.gridRow=y;el.style.setProperty('--c',stripe(b));el.onclick=()=>{if(moving||Date.now()<orbitClickUntil)return;openDeeds(S?.props[i]?.owner??-1,i)};$('board').append(el)})}
+function initBoard(){B.forEach((b,i)=>{let [x,y]=loc(i);let el=document.createElement('div');el.id='tile'+i;el.className='tile'+([0,13,20,33].includes(i)?' corner':'');el.style.gridColumn=x;el.style.gridRow=y;el.style.setProperty('--c',stripe(b));el.onclick=()=>{if(Date.now()<orbitClickUntil)return;openDeeds(S?.props[i]?.owner??-1,i)};$('board').append(el)})}
 
 const construction=new Map();
 const constructionDuration=1720;
@@ -3229,7 +3238,7 @@ function renderDeed(container,index,refresh){
 }
 
 
-let deedsOpen=false,lastHuman=0,activeDeed=null,suspendedDeed=null,suspendedPanels=null,attentionDecision=null;
+let deedsOpen=false,lastHuman=0,activeDeed=null,suspendedDeed=null,attentionDecision=null;
 function deedStatus(index){
   const {h,mort}=S.props[index];
   return [h===5?'Otel':h?h+' ev':'',mort?'İpotekli':''].filter(Boolean).join(' · ');
@@ -3252,89 +3261,41 @@ function deedAttention(){
   return {seat,human:!S.players[seat].bot,key:auction?'auction:'+seat:S.round+':'+seat};
 }
 
-function suspendDeeds(seat,auto){
+function suspendDeeds(){
   if(!activeDeed)return;
   activeDeed.scroll=$('deedBody').scrollTop;
   activeDeed.listScroll=$('deedList').scrollTop;
-  suspendedDeed={view:activeDeed,seat,auto};
+  suspendedDeed=activeDeed;
   close();
 
 }
 
 function resumeDeeds(focus=true){
   if(!suspendedDeed||moving||blockingOverlay())return;
-  const {view}=suspendedDeed;
+  const view=suspendedDeed;
   suspendedDeed=null;
   showDeeds(view,focus);
 }
 
 
-function suspendBrowsing(seat){
-  const panel=$('gamePanel'),settings=$('gameSettings');
-  if(!panel.hidden||!settings.hidden){
-    suspendedPanels={
-      seat,
-      panel:!panel.hidden||!!suspendedPanels?.panel,
-      settings:!settings.hidden||!!suspendedPanels?.settings,
-      panelScroll:panel.hidden?suspendedPanels?.panelScroll:$('players').scrollTop,
-      settingsScroll:settings.hidden?suspendedPanels?.settingsScroll:settings.scrollTop
-    };
-    setGamePanel(false,false);
-    setSettings(false,false);
-  }
-
+function isBrowsing(){
+  return deedsOpen||['gamePanel','gameSettings','walletDeeds','rollToolsMenu'].some(id=>!$(id).hidden);
 }
 
-
-function restorePanels(target=null,focus=false){
-  if(!suspendedPanels)return;
-  const saved=suspendedPanels;
-  if(saved.panel&&(!target||target==='panel')){
-    setGamePanel(true,focus);
-    $('players').scrollTop=saved.panelScroll??0;
-    saved.panel=false;
-  }
-  if(saved.settings&&(!target||target==='settings')){
-    setSettings(true,focus);
-    $('gameSettings').scrollTop=saved.settingsScroll??0;
-    saved.settings=false;
-  }
-  if(!saved.panel&&!saved.settings)suspendedPanels=null;
-}
-
-function browsingTarget(){
-  if(suspendedDeed)return 'deed';
-  if(suspendedPanels?.settings)return 'settings';
-  if(suspendedPanels?.panel)return 'panel';
-  return null;
-}
 function updateBrowsingButton(){
-  const resume=$('resumeDeeds'),target=browsingTarget();
-  resume.hidden=!target||moving;
-  resume.textContent=({deed:'Tapuya dön',settings:'Ayarlara dön',panel:'Oyuncu listesini geri aç'})[target]??'';
-}
-function returnToBrowsing(){
-  if(moving)return;
-  const target=browsingTarget();
-  if(target==='deed'){
-    resumeDeeds();
-    if(deedsOpen)toast('Tapular açıldı.');
-  }else if(target){
-    restorePanels(target,true);
-    toast(target==='settings'?'Ayarlar açıldı.':'Oyun paneli açıldı.');
-  }
-  updateBrowsingButton();
+  $('resumeDeeds').hidden=!suspendedDeed||moving;
 }
 
-function resumeAfterTurn(previous){
-  if(!current().bot)return;
-  if(suspendedPanels?.seat===previous)restorePanels();
-  if(suspendedDeed?.auto&&suspendedDeed.seat===previous)resumeDeeds(false);
+function returnToBrowsing(){
+  if(moving||!suspendedDeed)return;
+  resumeDeeds();
+  if(deedsOpen)toast('Tapular açıldı.');
+  updateBrowsingButton();
 }
 
 function focusTurnControl(key,phase){
   Promise.resolve().then(()=>{
-    if(moving||deedAttention()?.key!==key||S.phase!==phase||blockingOverlay())return;
+    if(moving||isBrowsing()||deedAttention()?.key!==key||S.phase!==phase||blockingOverlay())return;
     const target=phase==='roll'&&!$('turnPrompt').hidden?$('promptRoll'):
       ($('actions').querySelector('button.primary:not(:disabled)')??$('actions').querySelector('button:not(:disabled)'));
     target?.focus({preventScroll:true});
@@ -3346,11 +3307,7 @@ function refreshDeedPriority(){
   const decision=attention?attention.key+':'+S.phase:null;
   if(!moving&&decision!==attentionDecision){
     attentionDecision=decision;
-    if(attention?.human){
-      const hadBrowsing=!$('gamePanel').hidden||!$('gameSettings').hidden;
-      if(hadBrowsing)suspendBrowsing(attention.seat);
-      focusTurnControl(attention.key,S.phase);
-    }
+    if(attention?.human)focusTurnControl(attention.key,S.phase);
   }
   updateBrowsingButton();
   if(activeDeed)activeDeed.refresh();
@@ -3384,6 +3341,9 @@ function showDeeds(view,focus){
     if(!force&&key===signature)return;
     signature=key;
     const oldScroll=list.scrollTop;
+    const focused=document.activeElement;
+    const selectedSeat=focused.dataset.deedSeat;
+    const selectedProperty=focused.dataset.deedIndex;
     tabs.replaceChildren();
     if(S)S.players.forEach((player,id)=>{
       const tab=button(player.name,()=>{
@@ -3392,6 +3352,7 @@ function showDeeds(view,focus){
         list.scrollTop=0;
         refresh();
       },{render:false,duringMotion:true});
+      tab.dataset.deedSeat=String(id);
       tab.setAttribute('aria-pressed',String(view.owner===id));
       tabs.append(tab);
     });
@@ -3429,6 +3390,8 @@ function showDeeds(view,focus){
     list.scrollTop=oldScroll;
     if(view.index===null){panel.classList.remove('is-region');panel.style.removeProperty('--deed-color');panel.textContent='Bu oyuncunun tapusu yok.';}
     else renderDeed(panel,view.index,refresh);
+    if(selectedSeat!==undefined)tabs.querySelector('[data-deed-seat="'+selectedSeat+'"]')?.focus({preventScroll:true});
+    if(selectedProperty!==undefined)list.querySelector('[data-deed-index="'+selectedProperty+'"]')?.focus({preventScroll:true});
   }
   view.refresh=refresh;
   refresh();
@@ -3869,7 +3832,7 @@ function renderWallet(){
   $('walletHoldings').setAttribute('aria-label',player.name+' · Bölge toplamı ve sahip oldukların · Tapuları aç');
   const list=$('walletDeeds');
   if(!list.hidden){
-    const choices=deeds.map(index=>button(B[index].name,()=>{list.hidden=true;openDeeds(seat,index);},{render:false}));
+    const choices=deeds.map(index=>button(B[index].name,()=>{list.hidden=true;openDeeds(seat,index);},{render:false,duringMotion:true}));
     list.replaceChildren(...choices);
     if(!choices.length)list.textContent='Henüz tapun yok.';
   }
@@ -3979,7 +3942,7 @@ function keyboardArea(target){
     const node=$(id);
     if(!node.hidden&&(id!=='walletActions'||!$('rollToolsMenu').hidden))return node;
   }
-  return target.closest?.('#tradeInbox,#loanInbox,#gameSongPlayer,header')??$('gameLayout');
+  return target.closest?.('#tradeInbox,#loanInbox,header')??$('gameLayout');
 }
 
 function navigateGameButtons(event,direction){
@@ -4015,7 +3978,6 @@ document.addEventListener('keydown',event=>{
     if(!$('walletDeeds').hidden){$('walletDeeds').hidden=true;setDeedButtonExpanded(deedsOpen);$('walletHoldings').focus();return}
     if(!$('gameSettings').hidden){setSettings(false);return}
     if(!$('gamePanel').hidden){setGamePanel(false);return}
-    if(!$('gameSongPlayer').hidden)setGameSong(false);
     return;
   }
   if(event.target.closest?.('input,textarea,select,[contenteditable="true"]'))return;
@@ -4058,41 +4020,12 @@ for(const [toggleId,volumeId,channel] of [['musicEnabled','musicVolume','music']
   function change(){
     soundOptions[channel]=toggle.checked;
     soundOptions[volumeId]=Number(slider.value);
-    syncGameAudio();
+    gameSound?.configure(soundOptions);
     try{localStorage.setItem(soundStorageKey,JSON.stringify(soundOptions))}catch{}
   }
   toggle.onchange=change;
   slider.oninput=change;
 }
-function syncGameAudio(){
-  gameSound?.configure({...soundOptions,music:soundOptions.music&&$('gameSongPlayer').hidden});
-}
-
-function setGameSong(open){
-  const panel=$('gameSongPlayer'),frame=$('gameSongFrame'),toggle=$('gameSongToggle');
-  panel.hidden=!open;
-  toggle.textContent=open?'Kibariye – Dur durdur':'Kibariye – Dur çal';
-  toggle.setAttribute('aria-expanded',String(open));
-  if(open){
-    const iframe=document.createElement('iframe');
-    iframe.title='Kibariye – Dur (YouTube)';
-    iframe.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';
-    iframe.allowFullscreen=true;
-    iframe.referrerPolicy='strict-origin-when-cross-origin';
-    iframe.src='https://www.youtube.com/embed/iWmFWBn_LuI?autoplay=1&playsinline=1';
-    frame.replaceChildren(iframe);
-    setSettings(false,false);
-    $('gameSongClose').focus({preventScroll:true});
-  }else frame.replaceChildren();
-  syncGameAudio();
-}
-
-$('gameSongToggle').onclick=()=>setGameSong($('gameSongPlayer').hidden);
-$('gameSongClose').onclick=()=>{setGameSong(false);$('settingsOpen').focus({preventScroll:true})};
-document.addEventListener('visibilitychange',()=>{
-  if(document.hidden&&!$('gameSongPlayer').hidden)setGameSong(false);
-});
-
 const gameUpdateResumeKey='demirkapipoly-update-resume-v1';
 let availableGameUpdate=null, updateETag='', updateCheckedAt=0, checkingGameUpdate=false, applyingGameUpdate=false;
 
