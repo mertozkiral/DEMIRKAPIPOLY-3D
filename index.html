@@ -1223,6 +1223,13 @@ const previousChanceOrder=[6,8,9,14,15,18,20,21,22,23,24,25,26,27,28,29,30,31,32
 let S=null,selected=0,angle=-7,tilt=30,botTimer=null,toastTimer=null; const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};const current=()=>S.players[S.turn], alive=()=>S.players.map((p,i)=>!p.out?i:-1).filter(i=>i>=0), assets=id=>B.map((b,i)=>S.props[i].owner===id?i:-1).filter(i=>i>=0), complete=(id,g)=>group(g).every(i=>S.props[i].owner===id&&!S.props[i].mort), log=t=>{S.log.unshift(t);S.log=S.log.slice(0,120)}, setMsg=t=>{S.msg=t;log(t)}, phase=p=>{S.phase=p}, toast=t=>{clearTimeout(toastTimer);$('toast').textContent=t;$('toast').hidden=false;toastTimer=setTimeout(()=>$('toast').hidden=true,2700)}, isHuman=()=>S&&!current().bot&&S.phase!=='over', activeName=()=>current().name;
 
 function resetGameView(){
+  manualWait?.advance();
+  moving=false;
+  previewTile=null;
+  diceCamera=null;
+  for(const id of ['rollOverlay','diceBurst','cubes','cardReveal'])$(id).hidden=true;
+  for(const id of ['cubes','pieces'])$(id).getAnimations({subtree:true}).forEach(animation=>animation.cancel());
+  $('stage').style.removeProperty('--piece-speed');
   clearAnnouncements();
   clearTimeout(loanReplyTimer);
   loanReplyTimer=null;
@@ -1315,7 +1322,6 @@ function setup(){
   }
   autoTakeover.onchange=()=>{$('setupTakeoverOptions').hidden=!autoTakeover.checked};
   $('startBtn').onclick=()=>{
-    if(moving)return;
     const humans=count-bots;
     resetGameView();
     finishDecision(false,false);
@@ -1485,7 +1491,7 @@ function waitForContinue(buttonId,container,className){
   const next=$(buttonId);
   container.classList.add(className);
   next.hidden=false;
-  next.focus({preventScroll:true});
+  if(!setupIsOpen())next.focus({preventScroll:true});
   return new Promise(resolve=>{
     const seat=S.turn,key='continue:'+buttonId;
     const advance=()=>{
@@ -1882,6 +1888,7 @@ function showDoubleNotice(banner,notice){
 }
 
 async function showDice(player,result,notice){
+  const game=S;
   const overlay=$('rollOverlay'),tray=$('cubes');
   const [first,second]=result.values;
   overlay.hidden=false;
@@ -1893,6 +1900,7 @@ async function showDice(player,result,notice){
   if(!reduce){
     result.paths.forEach((path,i)=>{tray.children[i].style.transform=path[0].transform});
     await pause(470);
+    if(S!==game)return;
   }
   gameSound?.dice(result.impacts,reduce);
   const animations=result.paths.map((path,index)=>{
@@ -1902,10 +1910,12 @@ async function showDice(player,result,notice){
     return cube.animate(path,{duration:2660,easing:'linear'}).finished.catch(()=>{});
   });
   await Promise.all(animations);
+  if(S!==game)return;
   diceCamera.target=result.target;
   diceCamera.span=result.span;
   camera(reduce?0:850);
   if(!reduce)await pause(870);
+  if(S!==game)return;
   overlay.hidden=true;
   const banner=$('diceBurst');
   const total=first+second;
@@ -1913,17 +1923,16 @@ async function showDice(player,result,notice){
   showDoubleNotice(banner,notice);
   banner.hidden=false;
   gameSound?.reveal();
-  try{
-    await pause(3000);
-  }finally{
-    banner.hidden=true;
-  }
+  await pause(3000);
+  if(S!==game)return;
+  banner.hidden=true;
   tray.hidden=true;
   diceCamera=null;
   camera(500);
 }
 
 async function showDrawnCard(card,playerName){
+  const game=S;
   const reveal=$('cardReveal'),isChance=card.type==='chance';
   reveal.dataset.type=card.type;
   $('cardRevealMark').textContent=isChance?'✦':'₺';
@@ -1935,13 +1944,13 @@ async function showDrawnCard(card,playerName){
   try{
     await pause(5000);
   }finally{
-    reveal.hidden=true;
+    if(S===game)reveal.hidden=true;
   }
 }
 
 async function roll(){
   if(moving||S.phase!=='roll'||finishAfterConstruction(roll))return;
-  const player=current();
+  const game=S,player=current();
   if(!player.bot){
     recordSeatAction(S.turn);
     checkpointGame();
@@ -1973,7 +1982,9 @@ async function roll(){
 
   try{
     await pause(pace.settle);
+    if(S!==game)return;
     await showDice(player.name,throwResult,doubleRollNotice(player,first,second,S.doubles));
+    if(S!==game)return;
     focusOn(previous,500);
     S.dice=[first,second];
     S.rollShown=true;
@@ -1995,6 +2006,7 @@ async function roll(){
         else $('tile'+previous).classList.remove('player-spot');
         $('tile'+previewTile).classList.add('player-spot');
         await pause(pace.step);
+        if(S!==game)return;
       }
     }
     const beforeResolution=previewTile??previous;
@@ -2011,23 +2023,26 @@ async function roll(){
     $('message').textContent=S.msg;
     const drawnCard=S.card;
     if(drawnCard)await showDrawnCard(drawnCard,player.name);
+    if(S!==game)return;
     if(manual&&!player.bot&&current()===player&&S.phase!=='buy'&&S.phase!=='over')await waitForContinue('landingContinue',$('turnProgress'),'can-continue');
     else if(!drawnCard&&(!manual||player.bot))await pause(pace.landing??gamePaces.slow.landing);
   }finally{
-    $('rollOverlay').hidden=true;
-    $('diceBurst').hidden=true;
-    $('cubes').hidden=true;
-    diceCamera=null;
-    stage.style.removeProperty('--piece-speed');
-    previewTile=null;
-    moving=false;
-    if(current()!==player&&S.phase==='roll')runBuildPlan();
-    render();
-    if(!isBrowsing()&&((manual&&player.bot)||(!player.bot&&S.phase!=='roll'))){
-      const controls=$('actions');
-      const rect=controls.getBoundingClientRect();
-      if(rect.top>window.innerHeight-45||rect.bottom<45){
-        controls.scrollIntoView({block:'nearest',behavior:reducedMotion.matches?'instant':'smooth'});
+    if(S===game){
+      $('rollOverlay').hidden=true;
+      $('diceBurst').hidden=true;
+      $('cubes').hidden=true;
+      diceCamera=null;
+      stage.style.removeProperty('--piece-speed');
+      previewTile=null;
+      moving=false;
+      if(current()!==player&&S.phase==='roll')runBuildPlan();
+      render();
+      if(!isBrowsing()&&((manual&&player.bot)||(!player.bot&&S.phase!=='roll'))){
+        const controls=$('actions');
+        const rect=controls.getBoundingClientRect();
+        if(rect.top>window.innerHeight-45||rect.bottom<45){
+          controls.scrollIntoView({block:'nearest',behavior:reducedMotion.matches?'instant':'smooth'});
+        }
       }
     }
   }
@@ -2418,7 +2433,7 @@ function openFlightDestinations(){
 
 async function flyToProperty(index){
   if(moving||S.phase!=='flight'||B[index]?.type!=='land'||current().cash<flightFee)return;
-  const player=current(), duration=reducedMotion.matches?0:850;
+  const game=S,player=current(),duration=reducedMotion.matches?0:850;
   close();
   stopSeatClock();
   clearBotTimer();
@@ -2438,6 +2453,7 @@ async function flyToProperty(index){
         {transform:'translateZ(0)'}
       ],{duration,easing:'ease-in-out'});
       await pause(duration);
+      if(S!==game)return;
     }
     player.cash-=flightFee;
     player.pos=index;
@@ -2446,11 +2462,13 @@ async function flyToProperty(index){
     log(player.name+' Huzur Turu için '+money(flightFee)+' ödeyip '+B[index].name+' arsasına uçtu.');
     landOn();
   }finally{
-    stage.style.removeProperty('--piece-speed');
-    previewTile=null;
-    moving=false;
-    showProgress('');
-    render();
+    if(S===game){
+      stage.style.removeProperty('--piece-speed');
+      previewTile=null;
+      moving=false;
+      showProgress('');
+      render();
+    }
   }
 }
 
@@ -3473,8 +3491,12 @@ function resumeDeeds(focus=true){
 }
 
 
+function setupIsOpen(){
+  return !$('overlay').hidden&&!!$('startBtn');
+}
+
 function isBrowsing(){
-  return deedsOpen||['gamePanel','gameSettings','walletDeeds','rollToolsMenu'].some(id=>!$(id).hidden);
+  return setupIsOpen()||deedsOpen||['gamePanel','gameSettings','walletDeeds','rollToolsMenu'].some(id=>!$(id).hidden);
 }
 
 function updateBrowsingButton(){
@@ -4090,7 +4112,7 @@ function renderRollReady(player){
   return compact;
 }
 
-function render(){syncBotTimer();renderBoard();renderGameUpdate();if(!S)return;if(flightMapOpen()&&!canChooseFlight())close();gameSound?.setPlaying(S.phase!=='over');if(!$('gameSettings').hidden)renderSettingsPace();if(!$('decisionOverlay').hidden&&!decisionIsCurrent())finishDecision(false,false);for(const id of ['startBtn','resume','resumeAuto'])if($(id))$(id).disabled=moving;renderPlayerCorners();if(tradeOpen&&tradeComposerSeat!==S.turn)close();expireObsoleteTradeOffers();renderTradeInbox();renderLoanRequests();scheduleTradeResponses();if(!moving)watchHumanSeat();if(S.phase==='over')camera();refreshDeedPriority();let v=current(),compactRoll=renderRollReady(v);$('turnPanel').dataset.phase=S.phase;$('turnPanel').classList.toggle('has-turn-priority',!moving&&!!deedAttention()?.human);$('promptPlayer').textContent=turnLabel(v.name);for(const id of ['saveBtn','newBtn','rulesBtn'])$(id).disabled=moving;if(!v.bot)lastHuman=S.turn;renderWallet();renderPlayers();$('turntitle').textContent=S.phase==='over'?'Oyun bitti':turnLabel(v.name);renderDiceSummary();$('message').textContent=S.msg;$('log').innerHTML=S.log.map(t=>`<div>${esc(t)}</div>`).join('');renderLandingBrief();checkpointGame();renderOutcome();if(S.phase!=='auction')auctionDraft=null;$('auctionSummary').hidden=moving||S.phase!=='auction';const actions=$('actions'),rollTools=$('rollToolsMenu'),a=compactRoll?rollTools:actions;actions.replaceChildren();rollTools.replaceChildren();if(moving)return;if(S.phase==='over'){a.append(button('Yeni oyun',setup,{kind:'primary'}));return}if(S.phase==='auction'){renderAuction(a);return}if(v.bot){if(paceName!=='manual')a.append(Object.assign(document.createElement('span'),{className:'hint',textContent:'Bilgisayar oynuyor…'}));showComputerAction(a,v.name+(S.phase==='roll'?' zar atsın':' hamlesine devam et'));return}if(S.phase==='roll'){if(v.jailed){a.append(button('50 ₺ öde',()=>confirmDecision('Cezaevinden çıkılsın mı?','Çıkmak için 50 ₺ ödenecek.',()=>jailExit(false)),{disabled:v.cash<50}),button('Çıkış kartı',()=>confirmDecision('Çıkış kartı kullanılsın mı?','Bir cezaevinden çıkış kartı harcanacak.',()=>jailExit(true)),{disabled:!v.free}))}}else if(S.phase==='buy'){a.append(purchaseCashSummary(v.cash,B[v.pos].price),button('Satın al · '+money(B[v.pos].price),()=>confirmDecision('Satın almak istiyor musun?',B[v.pos].name+' tapusu senin olacak.',buy,{amount:B[v.pos].price}),{kind:'primary',disabled:v.cash<B[v.pos].price}),button('Açık artırma',()=>confirmDecision('Açık artırma başlasın mı?',B[v.pos].name+' için diğer oyuncular sırayla teklif verecek. Sen bu açık artırmaya katılamazsın.',auctionStart)))}else if(S.phase==='freeHouse'){const available=freeHouseTargets().length>0;a.append(button('Ücretsiz ev dik',openFreeHouse,{kind:'primary',disabled:!available,render:false}),button('Pas geç',finish,{kind:available?'':'primary'}))}else if(S.phase==='demolition'){a.append(button('Yıkılacak evi seç',openDemolition,{kind:'primary',render:false}))}else if(S.phase==='flight'){a.append(button('Arsa seç ve uç · '+money(flightFee),openFlightDestinations,{kind:'primary',disabled:v.cash<flightFee,render:false}),button('Pas geç',finish,{kind:v.cash<flightFee?'primary':''}))}else if(S.phase==='end'){a.append(button('Turu bitir',nextTurn,{kind:'primary'}))}else if(S.phase==='debt'){a.append(button('Borcu öde',()=>confirmDecision('Borç ödensin mi?',money(S.debt.amount)+' ödenecek.',payDebt),{kind:'primary',disabled:v.cash<S.debt.amount}),button(assets(S.turn).some(i=>canSell(i))?'Bina sat / tapuları yönet':'Tapuları yönet',()=>openDeeds(S.turn,assets(S.turn).find(i=>canSell(i))??null),{render:false}),button('İflas / tasfiye',()=>confirmDecision('Tasfiye başlasın mı?',money(S.debt.amount)+' borcu kapatmak için varlıkların elden çıkarılacak. Borç karşılanamazsa iflas edersin.',declare),{kind:'danger'}))}if(!openingRoll()&&((S.phase==='debt'&&v.cash<S.debt.amount)||(S.phase==='buy'&&v.cash<B[v.pos].price)||S.phase==='end'||S.phase==='roll'))a.append(loanButton());if(bankLoanOffer())a.append(button('Banka kredisi',openBankLoan,{render:false}));if(eligibleTradePartners(S.turn).length)a.append(button('Takas',trade));if(compactRoll){const browse=$('resumeDeeds');if(!browse.hidden)a.prepend(button(browse.textContent,returnToBrowsing,{render:false}));$('walletActions').hidden=!a.childElementCount;if(!a.childElementCount)setRollToolsOpen(false)}}
+function render(){syncBotTimer();renderBoard();renderGameUpdate();if(!S)return;if(flightMapOpen()&&!canChooseFlight())close();gameSound?.setPlaying(S.phase!=='over');if(!$('gameSettings').hidden)renderSettingsPace();if(!$('decisionOverlay').hidden&&!decisionIsCurrent())finishDecision(false,false);for(const id of ['resume','resumeAuto'])if($(id))$(id).disabled=moving;renderPlayerCorners();if(tradeOpen&&tradeComposerSeat!==S.turn)close();expireObsoleteTradeOffers();renderTradeInbox();renderLoanRequests();scheduleTradeResponses();if(!moving)watchHumanSeat();if(S.phase==='over')camera();refreshDeedPriority();let v=current(),compactRoll=renderRollReady(v);$('turnPanel').dataset.phase=S.phase;$('turnPanel').classList.toggle('has-turn-priority',!moving&&!!deedAttention()?.human);$('promptPlayer').textContent=turnLabel(v.name);for(const id of ['saveBtn','rulesBtn'])$(id).disabled=moving;if(!v.bot)lastHuman=S.turn;renderWallet();renderPlayers();$('turntitle').textContent=S.phase==='over'?'Oyun bitti':turnLabel(v.name);renderDiceSummary();$('message').textContent=S.msg;$('log').innerHTML=S.log.map(t=>`<div>${esc(t)}</div>`).join('');renderLandingBrief();checkpointGame();renderOutcome();if(S.phase!=='auction')auctionDraft=null;$('auctionSummary').hidden=moving||S.phase!=='auction';const actions=$('actions'),rollTools=$('rollToolsMenu'),a=compactRoll?rollTools:actions;actions.replaceChildren();rollTools.replaceChildren();if(moving)return;if(S.phase==='over'){a.append(button('Yeni oyun',setup,{kind:'primary'}));return}if(S.phase==='auction'){renderAuction(a);return}if(v.bot){if(paceName!=='manual')a.append(Object.assign(document.createElement('span'),{className:'hint',textContent:'Bilgisayar oynuyor…'}));showComputerAction(a,v.name+(S.phase==='roll'?' zar atsın':' hamlesine devam et'));return}if(S.phase==='roll'){if(v.jailed){a.append(button('50 ₺ öde',()=>confirmDecision('Cezaevinden çıkılsın mı?','Çıkmak için 50 ₺ ödenecek.',()=>jailExit(false)),{disabled:v.cash<50}),button('Çıkış kartı',()=>confirmDecision('Çıkış kartı kullanılsın mı?','Bir cezaevinden çıkış kartı harcanacak.',()=>jailExit(true)),{disabled:!v.free}))}}else if(S.phase==='buy'){a.append(purchaseCashSummary(v.cash,B[v.pos].price),button('Satın al · '+money(B[v.pos].price),()=>confirmDecision('Satın almak istiyor musun?',B[v.pos].name+' tapusu senin olacak.',buy,{amount:B[v.pos].price}),{kind:'primary',disabled:v.cash<B[v.pos].price}),button('Açık artırma',()=>confirmDecision('Açık artırma başlasın mı?',B[v.pos].name+' için diğer oyuncular sırayla teklif verecek. Sen bu açık artırmaya katılamazsın.',auctionStart)))}else if(S.phase==='freeHouse'){const available=freeHouseTargets().length>0;a.append(button('Ücretsiz ev dik',openFreeHouse,{kind:'primary',disabled:!available,render:false}),button('Pas geç',finish,{kind:available?'':'primary'}))}else if(S.phase==='demolition'){a.append(button('Yıkılacak evi seç',openDemolition,{kind:'primary',render:false}))}else if(S.phase==='flight'){a.append(button('Arsa seç ve uç · '+money(flightFee),openFlightDestinations,{kind:'primary',disabled:v.cash<flightFee,render:false}),button('Pas geç',finish,{kind:v.cash<flightFee?'primary':''}))}else if(S.phase==='end'){a.append(button('Turu bitir',nextTurn,{kind:'primary'}))}else if(S.phase==='debt'){a.append(button('Borcu öde',()=>confirmDecision('Borç ödensin mi?',money(S.debt.amount)+' ödenecek.',payDebt),{kind:'primary',disabled:v.cash<S.debt.amount}),button(assets(S.turn).some(i=>canSell(i))?'Bina sat / tapuları yönet':'Tapuları yönet',()=>openDeeds(S.turn,assets(S.turn).find(i=>canSell(i))??null),{render:false}),button('İflas / tasfiye',()=>confirmDecision('Tasfiye başlasın mı?',money(S.debt.amount)+' borcu kapatmak için varlıkların elden çıkarılacak. Borç karşılanamazsa iflas edersin.',declare),{kind:'danger'}))}if(!openingRoll()&&((S.phase==='debt'&&v.cash<S.debt.amount)||(S.phase==='buy'&&v.cash<B[v.pos].price)||S.phase==='end'||S.phase==='roll'))a.append(loanButton());if(bankLoanOffer())a.append(button('Banka kredisi',openBankLoan,{render:false}));if(eligibleTradePartners(S.turn).length)a.append(button('Takas',trade));if(compactRoll){const browse=$('resumeDeeds');if(!browse.hidden)a.prepend(button(browse.textContent,returnToBrowsing,{render:false}));$('walletActions').hidden=!a.childElementCount;if(!a.childElementCount)setRollToolsOpen(false)}}
 
 function botPropertyBudget(index,id,auction=false){
   const tile=B[index],player=S.players[id],report=districtReport(index);
